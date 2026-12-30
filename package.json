@@ -1,0 +1,33 @@
+{
+  "name": "vuepress-blog",
+  "version": "1.0.0",
+  "description": "基于 VuePress 2 的个人技术博客（GitHub Pages 部署）",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "scripts": {
+    "docs:dev": "vuepress dev docs",
+    "docs:build": "vuepress build docs",
+    "docs:preview": "node scripts/preview.mjs",
+    "dev": "vuepress dev docs",
+    "build": "vuepress build docs",
+    "preview": "node scripts/preview.mjs"
+  },
+  "keywords": [
+    "vuepress",
+    "blog",
+    "github-pages"
+  ],
+  "author": "Your Name",
+  "license": "MIT",
+  "devDependencies": {
+    "@vuepress/bundler-vite": "2.0.0-rc.33",
+    "@vuepress/plugin-slimsearch": "^2.0.0-rc.144",
+    "sass-embedded": "^1.109.0",
+    "vue": "^3.5.48",
+    "vuepress": "2.0.0-rc.33",
+    "vuepress-theme-hope": "^2.0.0-rc.112"
+  }
+}

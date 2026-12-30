@@ -1,0 +1,143 @@
+# vuepress-blog · 个人技术博客（VuePress 2 + GitHub Pages）
+
+基于 [VuePress 2](https://vuepress.vuejs.org/zh/) 官方脚手架标准搭建的个人技术分享博客，
+已从官方默认主题切换到 [vuepress-theme-hope](https://theme-hope.vuejs.press/zh/)
+（博客列表首页、分类 / 标签 / 时间线、本地全文搜索、深色模式），
+部署到 GitHub Pages 免费公网访问。后续改造只需改 `docs/.vuepress/config.ts` 一处。
+
+## 技术栈与版本
+
+| 组件 | 版本 | 说明 |
+| --- | --- | --- |
+| VuePress | 2.0.0-rc.33 | 核心框架（VuePress 2 官方以 `vuepress@next` 发布） |
+| vuepress-theme-hope | ^2.0.0-rc.112 | 博客主题：博客首页、分类/标签/时间线、页头信息、评论扩展 |
+| @vuepress/bundler-vite | 2.0.0-rc.33 | 官方 Vite 打包器，启动快、热更新快 |
+| @vuepress/plugin-slimsearch | ^2.0.0-rc.144 | Hope 内置接入的本地全文搜索（`plugins.slimsearch`） |
+| sass-embedded | ^1.109.0 | 支持 `palette.scss` / `index.scss` 自定义样式 |
+| Node.js | ≥ 20（推荐 22 LTS，当前依赖要求 Node 22） | 见 `package.json` 的 `engines` |
+
+> 为什么不用 VuePress 1.x？1.x 已停止维护且文档不再更新；2.x 是当前官方标准。
+
+## 快速开始
+
+```bash
+# 1. 安装依赖（项目根目录，仅首次需要）
+npm install
+
+# 2. 本地开发（默认 http://localhost:8080，改文件自动热更新）
+npm run docs:dev
+
+# 3. 构建静态站点（产物在 docs/.vuepress/dist）
+npm run docs:build
+
+# 4. 本地预览构建产物
+npm run docs:preview
+```
+
+也可以用简写：`npm run dev` / `npm run build` / `npm run preview`（效果相同）。
+
+## 项目结构
+
+```text
+vuepress-blog/
+├── .github/workflows/deploy.yml   # GitHub Actions 自动部署到 Pages
+├── package.json                   # 依赖与脚本（dev / build / preview）
+├── .gitignore                     # 忽略 node_modules、构建产物等
+├── README.md                      # 本文件：项目说明
+└── docs/                          # ★ 站点内容根目录，写文章都在这里
+    ├── README.md                  # 博客首页（layout: Blog，改这里换首页文案）
+    ├── about.md                   # 关于我
+    ├── guide/                     # 示例栏目
+    │   ├── README.md              # 栏目首页
+    │   ├── getting-started.md     # 如何写文章
+    │   ├── markdown-showcase.md   # Markdown 语法展示
+    │   └── deploy-github-pages.md # 部署教程
+    └── .vuepress/                 # ★ 站点配置（改博客只需动这里）
+        ├── config.ts              # 标题、导航栏、侧边栏、搜索、base 等全部配置
+        ├── styles/
+        │   ├── palette.scss       # Hope 调色板变量（主题色等）
+        │   └── index.scss         # 自定义 CSS
+        └── public/images/         # 静态资源：logo.svg / favicon.svg / hero.svg
+```
+
+## 接手后先改这 4 处（5 分钟）
+
+1. **`docs/.vuepress/config.ts`**：改 `title`、`hostname`、`author`、`repo`（GitHub 仓库）、
+   导航栏与侧边栏；文件头注释有逐行中文说明。
+2. **`docs/README.md`**：改博客首页 `heroText` / `tagline` / `projects` 与页脚文案。
+3. **`docs/about.md`**：改成你的简介与联系方式（搜 `TODO` 即可定位）。
+4. **部署 `base`**：仓库是 `<用户名>.github.io` 保持 `'/'` 不动（见下文）；
+   普通项目仓库改为 `'/仓库名/'`。
+
+## 写一篇文章的标准流程
+
+1. 在 `docs` 下新建 `.md` 文件（建议归到某个栏目文件夹，如 `docs/guide/`）；
+2. 文件头写 frontmatter（`title` / `date` / `category` / `tags` 一项别漏，Hope 博客列表靠它们生成），正文以 `# 标题` 开头，用 `##` 分节；
+3. 把文件路径加进 `config.ts` 的 `sidebar` 对应栏目的 `children`；
+4. `npm run docs:dev` 本地确认，`git add . && git commit && git push` 发布。
+
+详见站内示例页《快速开始：如何写一篇技术博客》。
+
+## 部署到 GitHub Pages（免费公网访问）
+
+本项目内置 `.github/workflows/deploy.yml`，采用 GitHub 官方推荐的
+**GitHub Actions 发布**方式，无需手动上传构建产物。
+
+### 两种仓库命名（二选一）
+
+| 方式 | 仓库名 | 访问地址 | `base` 配置 |
+| --- | --- | --- | --- |
+| 用户站点（推荐） | `<你的用户名>.github.io` | `https://<你的用户名>.github.io/` | 保持 `'/'` |
+| 项目站点 | 任意，如 `my-blog` | `https://<你的用户名>.github.io/my-blog/` | 改为 `'/my-blog/'` |
+
+### 发布步骤
+
+```bash
+npm install
+npm run docs:build        # 先本地构建验证一遍
+
+git init
+git add .
+git commit -m "init: VuePress 博客初始化"
+git branch -M main
+git remote add origin https://github.com/<你的用户名>/<仓库名>.git
+git push -u origin main
+```
+
+然后在 GitHub 仓库页面：**Settings → Pages → Build and deployment → 来源选
+「GitHub Actions」**。推送后 Actions 会自动构建（约 1–3 分钟），
+在 Actions 出现绿勾后到 Settings → Pages 查看站点地址即可访问。
+之后每次 `git push` 都会自动重新发布。
+
+完整说明（含自定义域名、常见问题排错）见站内
+《部署到 GitHub Pages》一页，或 `docs/guide/deploy-github-pages.md`。
+
+## 后续进阶（本脚手架已预留好抓手）
+
+- **当前主题就是 Hope**：评论（Waline/Giscus 等）、相册、幻灯片等扩展按
+  [Hope 文档](https://theme-hope.vuejs.press/zh/) 在 `hopeTheme({ plugins: { ... } })`
+  中开启即可，开启前需要先装对应插件包。若以后想换回官方默认主题，
+  完整备份在同级目录 `../vuepress-blog-backup-default-theme/`，直接恢复该目录即可。
+- **回滚方法（不用备份目录时）**：`git checkout -- docs/.vuepress/config.ts docs/README.md docs/.vuepress/styles`
+  后 `npm remove vuepress-theme-hope` 再 `npm install`（需先有 git 提交）。
+- **图片**：放 `docs/.vuepress/public/images/`，用 `/images/xxx.png` 引用；
+  图多时可改用图床/OSS 避免仓库膨胀。
+- **自定义域名**：域名加 CNAME 指向 `<用户名>.github.io`，再在仓库
+  Settings → Pages 填入并开启 HTTPS，`base` 保持 `'/'`。
+- **样式**：改 `docs/.vuepress/styles/palette.scss`（字体、宽度）与
+  `index.scss`（自定义规则），不要去改 `node_modules` 里的主题源码。
+
+## 常见问题
+
+- **页面打开但样式/图片全 404**：多半是项目站点没改对 `base`（见上表）。
+- **构建报错**：先本地 `npm run docs:build` 看终端报错，常见是 sidebar 引用了
+  不存在的文件或 Markdown 容器语法写错。
+- **文章没出现在首页列表/分类页**：检查 frontmatter 是否写了 `date`（列表按日期收录）和 `category` / `tags`；栏目首页这类无 `date` 的页面不会被当作文章。
+- **构建时出现 `is missing it's sidebar config` 警告**：自动生成的分类/标签/时间线页面没有侧栏配置时的提示，不影响构建与访问，可忽略。
+- **最后更新时间不显示**：依赖 git 提交记录，确认仓库已提交过该文件。
+
+## 参考文档
+
+- [VuePress 官方文档](https://vuepress.vuejs.org/zh/)
+- [vuepress-theme-hope 文档](https://theme-hope.vuejs.press/zh/)
+- [GitHub Pages 文档](https://docs.github.com/zh/pages)
