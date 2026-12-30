@@ -17,8 +17,9 @@ import { defineUserConfig } from 'vuepress'
  * 【部署到 GitHub Pages 时必改的几处】
  * - hostname：改成你的站点地址，如 https://<用户名>.github.io
  * - repo / docsDir：改成你的仓库与文档目录（本项目为 docs）
- * - base：用户站点（仓库名 `<用户名>.github.io`）保持 '/'；
- *   项目站点（仓库名如 `my-blog`）改为 '/my-blog/'，或用环境变量 VUEPRESS_BASE 覆盖
+ * - base：GitHub Actions 会按仓库名自动推导（用户站点 '/'，项目站点 '/<仓库名>/'），
+ *   一般无需手动改；本地构建到子路径时用环境变量覆盖，如 VUEPRESS_BASE=/my-blog/
+ *   若已绑定自定义域名在根路径访问，在 Actions 中删掉推导步骤并把这里写死为 '/'
  */
 const base = process.env.VUEPRESS_BASE ?? '/'
 

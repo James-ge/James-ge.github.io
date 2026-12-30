@@ -33,6 +33,22 @@ jobs:
       - name: Install dependencies
         run: npm install
 
+      # 自动推导部署子路径（base）：
+      # - 用户站点仓库（<owner>.github.io）发布在根路径，base 为 /
+      # - 项目站点仓库发布在 /<repo>/ 子路径，base 必须带此前缀，
+      #   否则页面引用的 /assets/*.js、*.css、/images/*.svg 会全是 404
+      # 注意：若已绑定自定义域名并在根路径访问，删除本步、把 base 写死为 '/'
+      - name: Determine Pages base path
+        run: |
+          repo="${{ github.event.repository.name }}"
+          owner="${{ github.repository_owner }}"
+          base_path="/$repo/"
+          if [ "$repo" = "$owner.github.io" ]; then
+            base_path="/"
+          fi
+          echo "VUEPRESS_BASE=$base_path" >> "$GITHUB_ENV"
+          echo "Using base path: $base_path"
+
       - name: Build with VuePress
         run: npm run docs:build
 
