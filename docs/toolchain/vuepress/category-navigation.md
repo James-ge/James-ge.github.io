@@ -65,7 +65,7 @@ navbar: [
 这里刻意**不用下拉菜单**。Hope 的下拉项一旦有 `children`，父项就变成了一个按钮而不是链接
 （见 `NavbarDropdown` 的实现：`children` 存在时渲染 `<button>`），
 点「前端」不会进入分类页，反而多一次点击。
-分类页里已经有小分类卡片，侧边栏也有完整树形结构，下拉菜单是冗余的。
+分类页里已经列出全部小分类，侧边栏也有完整树形结构，下拉菜单是冗余的。
 
 ## 侧边栏：用 structure 自动生成
 
@@ -79,41 +79,111 @@ sidebar: {
 }
 ```
 
-`'structure'` 会让主题扫描目录结构生成树。关键在于它对 `README.md` 的处理：
+`structure` 会让主题扫描目录结构生成树。关键在于它对 `README.md` 的处理：
 
 - 目录里存在 `README.md` 时，它就是该分组的索引页，
-  **它的 frontmatter `title` 直接作为侧边栏分组标题**，README 本身成为分组链接
+  **它的 frontmatter `title` 直接作为侧边栏分组标题**
 - 其余 `.md` 自动成为分组下的文章条目，按时间倒序排列
-- `frontmatter.index: false` 可以让某个页面不出现在侧边栏
 
 所以分组标题是可控的，不需要额外维护一份标题表。
 
-## 分类页：自动列出文章与小分类
+### 索引页不要在侧边栏里出现两次
 
-分类页的「小分类卡片 + 文章列表」由一个自定义组件渲染，
-放在 `docs/.vuepress/components/SectionIndex.vue`：
+只用 `structure` 时，目录的 `README.md` 会**既当分组标题、又被当成一条列表项**，
+侧边栏里于是出现两个「接口设计」——这是最容易困惑的一个坑。
+
+官方主题用两个 frontmatter 字段解决（`@vuepress/theme-helper` 的解析逻辑）：
+
+```yaml
+---
+title: 接口设计
+index: false   # 该页不作为侧边栏条目出现
+dir:
+  link: true   # 分组标题变成可点击链接，指向本页
+---
+```
+
+- `index: false` → 解析成文件条目时直接被丢弃
+- `dir.link` → 解析成分组时，索引页被移出子项列表，同时分组标题渲染为链接
+  （Hope 的 `SidebarGroup` 在有 `link` 时渲染 `<a>` + 一个独立的折叠按钮，
+  既能点进去，也能展开收起）
+
+官方文档站用的就是这一套，例如它的 `docs/zh/guide/layout/README.md`：
+
+```yaml
+---
+title: 布局
+icon: object-group
+index: false
+dir:
+  order: 5
+---
+```
+
+## 分类页：用主题官方组件渲染
+
+页面排版不再自己造轮子，全部交给主题自带的组件。
+
+**分类页**（如 `docs/backend/README.md`）用官方目录组件 `<Catalog />`，
+它会渲染一棵「小分类 + 其下文章」的目录树，样式与官方文档站完全一致：
+
+```md
+---
+title: 后端
+article: false
+index: false
+dir:
+  link: true
+---
+
+# 后端
+
+服务端相关的记录：接口设计、数据存储、缓存与部署。
+
+<Catalog />
+```
+
+**小分类页**（如 `docs/backend/api/README.md`）用官方文章列表 `<ArticleList />`，
+日期 / 分类 / 标签 / 阅读时间 / 摘要 / 分页全是主题自带样式。
+`ArticleList` 需要传入文章数组，这里用一个很薄的封装组件做按目录过滤，
+放在 `docs/.vuepress/components/CategoryArticles.vue`：
+
+```vue
+<script setup lang="ts">
+import { computed } from 'vue'
+import { usePage } from 'vuepress/client'
+import { ArticleList, useArticles } from 'vuepress-theme-hope/blog'
+
+const page = usePage()
+const articles = useArticles()
+
+// 当前页面所在目录，例如 /backend/api/ → 前缀 /backend/api/
+const prefix = computed(() => {
+  const path = page.value.path
+  return path.slice(0, path.lastIndexOf('/') + 1)
+})
+
+const items = computed(() =>
+  articles.value.items.filter((item) => item.path.startsWith(prefix.value)),
+)
+</script>
+
+<template>
+  <ArticleList :items="items" />
+</template>
+```
+
+页面里这样用：
 
 ```md
 <script setup>
-import SectionIndex from '@components/SectionIndex.vue'
+import CategoryArticles from '@components/CategoryArticles.vue'
 </script>
 
-# 前端
-
-<SectionIndex />
+<CategoryArticles />
 ```
 
-组件靠两件事推导内容：
-
-1. **当前页面所在目录** —— `page.path` 去掉最后一段就是前缀，
-   `/frontend/css/` 的前缀是 `/frontend/css/`
-2. **主题的博客 store** —— `useArticles()` 拿到全部文章，
-   按路径前缀过滤就得到本分类的文章
-
-小分类卡片则是「前缀下的一级子目录」，
-标题取自该子目录 `README.md` 的 frontmatter `title`，条数由文章数统计得出。
-
-这里只用了主题**公开导出**的 API（`vuepress-theme-hope/blog`），
+封装只用了主题**公开导出**的 API（`vuepress-theme-hope/blog`），
 没有改动主题源码，升级主题时不会冲突。
 
 ## 几个容易踩的坑
@@ -127,17 +197,19 @@ import SectionIndex from '@components/SectionIndex.vue'
 article: false
 ```
 
-### 2. 别和 `catalog` 插件撞路径
+### 2. `catalog` 插件不会和 README 撞路径
 
-主题默认开启 `catalog` 插件，它会为每个目录生成一个目录页。
-如果目录里已经有 `README.md`，两者的路径会撞车，构建直接报错。
-这里显式关掉：
+主题默认开启 `catalog` 插件，它会为目录生成目录页。
+但插件内部有「该目录是否已有页面」的判断：**目录里已经有索引页的，它不会重复生成**，
+所以两者不会撞车，可以放心使用官方 `<Catalog />`。
 
-```ts
-plugins: { catalog: false }
-```
+### 3. 文章要放进小分类目录
 
-### 3. 链接写 `.md` 还是 `.html`
+`<Catalog />` 的目录树按目录层级组织文章，
+直接把 `.md` 丢在分类根目录（如 `docs/backend/xxx.md`）不会出现在目录树里。
+约定：**一篇文章 = 一个小分类目录下的一个 `.md`**。
+
+### 4. 链接写 `.md` 还是 `.html`
 
 配置里的链接写 `/about.md` 或 `/about.html` 都能解析，
 但**手写 `<a href>` 时必须用真实路径**（带 `.html`），
@@ -146,10 +218,9 @@ plugins: { catalog: false }
 ## 写新文章的完整流程
 
 ```text
-1. 在对应分类目录下新建 xxx.md
+1. 在对应的小分类目录下新建 xxx.md
 2. frontmatter 写 title / date / category / tags
-3. （可选）在 frontmatter 里写 desc，给分类卡片一句描述
-4. 保存，刷新页面即可看到
+3. 保存，刷新页面即可看到
 ```
 
 配置一个字都不用改。

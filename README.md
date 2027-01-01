@@ -61,8 +61,8 @@ vuepress-blog/
         └── writing/
     └── .vuepress/                 # ★ 站点配置（改博客只需动这里）
         ├── config.ts              # 标题、导航栏、侧边栏、搜索、base 等全部配置
-        ├── components/            # 自定义组件（分类页的卡片与文章列表）
-        │   └── SectionIndex.vue
+        ├── components/            # 自定义组件（薄封装，样式仍走主题官方组件）
+        │   └── CategoryArticles.vue
         ├── styles/
         │   ├── config.scss        # 品牌色 $theme-color
         │   ├── palette.scss       # Hope 调色板变量（可选覆盖）
@@ -88,16 +88,19 @@ vuepress-blog/
 2. 文件头写 frontmatter（`title` / `date` / `category` / `tags` 一项别漏，Hope 博客列表靠它们生成），正文以 `# 标题` 开头，用 `##` 分节；
 3. `npm run docs:dev` 本地确认，`git add . && git commit && git push` 发布。
 
-**不用改任何配置**：分类页的文章列表、小分类卡片、左侧边栏的树都会自动更新。
+**不用改任何配置**：分类页的目录树、小分类页的文章列表、左侧边栏的树都会自动更新。
 
 ## 分类导航体系（导航一项 = 一个分类）
 
 | 层级 | 载体 | 说明 |
 | --- | --- | --- |
 | 顶级分类 | `docs/<分类>/` + 导航栏一项 | 导航栏直接链接到 `/<分类>/`，不做下拉菜单 |
-| 小分类 | `docs/<分类>/<小分类>/` | 分类页里的卡片 + 侧边栏分组 |
-| 索引页 | 目录下的 `README.md` | frontmatter `title` 即侧边栏分组标题；`article: false` 让它不进文章列表 |
+| 小分类 | `docs/<分类>/<小分类>/` | 分类页目录树里的一层 + 侧边栏分组 |
+| 索引页 | 目录下的 `README.md` | frontmatter `title` 即侧边栏分组标题；`article: false` 让它不进文章列表；`index: false` + `dir.link` 让它在侧边栏里只出现一次（标题即链接） |
 | 文章列表 | 目录里的 `*.md` | 按 frontmatter `date` 倒序 |
+
+页面排版全部使用**主题官方组件**：分类页用 `<Catalog />`（官方目录树），
+小分类页用 `<ArticleList />`（官方文章列表），不修改主题源码。
 
 侧边栏用 `sidebar: { '/<分类>/': 'structure' }` 按目录结构自动生成，
 新增文章时不需要维护侧边栏配置。

@@ -27,7 +27,7 @@ const SITE = {
   /** 你的 GitHub 主页 */
   authorUrl: 'https://github.com/James-ge',
   /** 你的邮箱 */
-  email: 'your-email@example.com',
+  email: 'geyingke@gmail.com',
   /** 站点公网地址（SEO / sitemap / feed 需要） */
   hostname: 'https://james-ge.github.io',
   /** 仓库地址（用于「在 GitHub 上编辑此页」链接） */
@@ -163,11 +163,12 @@ export default defineUserConfig({
     // 主题插件：
     // - blog：开启后生成分类、标签、时间线与文章列表，文章信息取自 frontmatter 的 date / category / tags
     // - slimsearch：本地全文搜索（依赖已装 @vuepress/plugin-slimsearch）
-    // - catalog：目录页插件（默认开启，会为每个目录额外生成页面），这里显式关闭
+    // - catalog：官方目录组件 <Catalog />，分类页用它渲染「小分类 + 其下文章」的目录树
+    //   （插件只为"没有索引页的目录"自动补页面，已有 README.md 的目录不会被覆盖）
     plugins: {
       blog: true,
       slimsearch: true,
-      catalog: false,
+      catalog: true,
     },
 
     // 多语言说明：站点级 lang/title/description 已在文件顶部配置，单语言博客无需再写 locales；
