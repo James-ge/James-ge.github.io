@@ -1,5 +1,5 @@
 # 部署到 GitHub Pages（GitHub Actions 方式）
-# 使用前：仓库 Settings → Pages → Build and deployment 来源选择 "GitHub Actions"
+# 使用前：仓库 Settings → Pages → Build and deployment → Source 选择 "GitHub Actions"
 # 推送到 main 分支即自动触发；也可在 Actions 页面手动 Run workflow
 name: Deploy VuePress site to Pages
 
@@ -13,6 +13,7 @@ permissions:
   pages: write
   id-token: write
 
+# 同一时间只允许一个部署在跑，避免两次发布互相覆盖
 concurrency:
   group: pages
   cancel-in-progress: false
@@ -52,6 +53,21 @@ jobs:
       - name: Build with VuePress
         run: npm run docs:build
 
+      # 产物自检：没有 index.html 就直接失败，避免上传出一个空站点
+      - name: Verify build output
+        run: |
+          set -euo pipefail
+          dist="docs/.vuepress/dist"
+          if [ ! -f "$dist/index.html" ]; then
+            echo "::error::构建产物缺少 $dist/index.html"
+            exit 1
+          fi
+          if ! grep -q '<div id="app"' "$dist/index.html"; then
+            echo "::error::$dist/index.html 不是 VuePress 产物（缺少 <div id=\"app\">）"
+            exit 1
+          fi
+          echo "产物自检通过：$(find "$dist" -name '*.html' | wc -l) 个 HTML 页面"
+
       - name: Setup Pages
         uses: actions/configure-pages@v5
 
@@ -70,3 +86,28 @@ jobs:
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v4
+
+      # 线上自检：确认 GitHub Pages 真的在提供 VuePress 产物。
+      # 之前出现过「workflow 全绿、线上却是 Jekyll 渲染的 README」的静默失败，
+      # 这里把它变成显式报错，避免再次被忽略。
+      - name: Verify live site
+        run: |
+          set -euo pipefail
+          url="${{ steps.deployment.outputs.page_url }}"
+          ok=0
+          for i in $(seq 1 20); do
+            body="$(curl -fsSL --max-time 20 "$url" || true)"
+            if printf '%s' "$body" | grep -q '<div id="app"'; then
+              ok=1
+              break
+            fi
+            echo "第 $i 次检查：线上还不是 VuePress 产物，等待 CDN 传播..."
+            sleep 10
+          done
+          if [ "$ok" -ne 1 ]; then
+            echo "::error::线上 $url 未提供 VuePress 产物。"
+            echo "::error::请确认 Settings → Pages → Build and deployment → Source 为 GitHub Actions，"
+            echo "::error::并重新触发一次本工作流。"
+            exit 1
+          fi
+          echo "线上自检通过：$url 正在提供 VuePress 站点"
