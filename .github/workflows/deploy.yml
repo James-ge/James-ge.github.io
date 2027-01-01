@@ -32,7 +32,7 @@ jobs:
           cache: npm
 
       - name: Install dependencies
-        run: npm install
+        run: npm ci
 
       # 自动推导部署子路径（base）：
       # - 用户站点仓库（<owner>.github.io）发布在根路径，base 为 /
@@ -90,24 +90,28 @@ jobs:
       # 线上自检：确认 GitHub Pages 真的在提供 VuePress 产物。
       # 之前出现过「workflow 全绿、线上却是 Jekyll 渲染的 README」的静默失败，
       # 这里把它变成显式报错，避免再次被忽略。
+      #
+      # 关键：GitHub Pages 走 Fastly CDN，页面缓存最长 10 分钟（Cache-Control: max-age=600），
+      # 直接 curl 根路径会一直拿到旧缓存而误报。必须带随机查询串穿透缓存再判断。
       - name: Verify live site
         run: |
           set -euo pipefail
           url="${{ steps.deployment.outputs.page_url }}"
-          ok=0
-          for i in $(seq 1 20); do
-            body="$(curl -fsSL --max-time 20 "$url" || true)"
+          for i in $(seq 1 30); do
+            # 随机查询串 = 绕过 CDN 缓存；no-cache = 要求回源取最新内容
+            body="$(curl -fsSL --max-time 20 -H 'Cache-Control: no-cache' "${url}?verify=${GITHUB_RUN_ID}-${i}" || true)"
             if printf '%s' "$body" | grep -q '<div id="app"'; then
-              ok=1
-              break
+              echo "线上自检通过（第 $i 次检查）：$url 正在提供 VuePress 站点"
+              exit 0
             fi
-            echo "第 $i 次检查：线上还不是 VuePress 产物，等待 CDN 传播..."
+            if printf '%s' "$body" | grep -q 'Jekyll'; then
+              echo "第 $i 次检查：线上仍是 Jekyll 渲染的内容"
+            else
+              echo "第 $i 次检查：线上内容尚未更新"
+            fi
             sleep 10
           done
-          if [ "$ok" -ne 1 ]; then
-            echo "::error::线上 $url 未提供 VuePress 产物。"
-            echo "::error::请确认 Settings → Pages → Build and deployment → Source 为 GitHub Actions，"
-            echo "::error::并重新触发一次本工作流。"
-            exit 1
-          fi
-          echo "线上自检通过：$url 正在提供 VuePress 站点"
+          echo "::error::线上 $url 未提供 VuePress 产物。"
+          echo "::error::请确认 Settings → Pages → Build and deployment → Source 为 GitHub Actions，"
+          echo "::error::并重新触发一次本工作流。"
+          exit 1
