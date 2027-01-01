@@ -102,3 +102,37 @@ GitHub Actions 会自动重新构建发布，约一两分钟后刷新即可看�
 
 **Q：`docs/.vuepress/dist` 要提交吗？**
 不要。构建产物由 Actions 在云端生成，本地 `.gitignore` 已忽略该目录。
+
+### 线上显示的是 README，不是网站（最隐蔽的一种翻车）
+
+症状：Actions 全部绿勾，但打开 `https://<用户名>.github.io/` 看到的却是
+**仓库首页的 README 排版**，而且 `/frontend/`、`/timeline/` 等路径全部 404。
+
+原因：仓库 Settings → Pages → **Build and deployment → Source** 还是
+**"Deploy from a branch"（legacy 模式）**。此时 GitHub 会用 Jekyll 渲染
+**仓库根目录**，把 `README.md` 当作 `index.html` 发布出去；这个发布发生在
+Actions 部署之后，会把真正构建好的 VuePress 产物**覆盖**掉。
+
+更坑的是：legacy 模式下 Pages API **依然接受** Actions 上传的产物，
+所以工作流会显示成功——于是出现「全绿但线上是错的」这种静默失败。
+
+排查与修复：
+
+```bash
+# 查看当前的发布模式（build_type 应为 workflow）
+curl -s -H "Authorization: Bearer <你的 token>" \
+  https://api.github.com/repos/<用户名>/<仓库名>/pages | grep build_type
+```
+
+1. Settings → Pages → Build and deployment → Source 改为 **GitHub Actions**
+2. **重新触发一次工作流**（Actions → Run workflow）——只改设置不会立刻生效，
+   旧的 Jekyll 版本还在服务
+3. 刷新前建议强制刷新（Ctrl/Cmd + Shift + R）：Pages 走 Fastly CDN，
+   页面缓存最长 10 分钟
+
+本仓库的工作流已内置两道防线，避免同类问题再次静默发生：
+
+- `Verify build output`：上传前确认产物确实是 VuePress 页面
+- `Verify live site`：发布后回源校验线上真的在提供 VuePress 产物，
+  不符就让 job 显式失败（校验时带随机查询串穿透 CDN 缓存）
+

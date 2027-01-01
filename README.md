@@ -136,6 +136,13 @@ git push -u origin main
 在 Actions 出现绿勾后到 Settings → Pages 查看站点地址即可访问。
 之后每次 `git push` 都会自动重新发布。
 
+::: warning
+来源必须选「GitHub Actions」。若保持「Deploy from a branch」，GitHub 会用
+Jekyll 渲染**仓库根目录**并把 `README.md` 当首页发布，且会覆盖掉 Actions
+部署好的站点——而工作流依然显示成功。改完设置后**记得再触发一次工作流**
+（Actions → Run workflow），否则旧版本仍在对外服务。
+:::
+
 完整说明（含自定义域名、常见问题排错）见站内
 《部署到 GitHub Pages》一页，或 `docs/toolchain/deploy/deploy-github-pages.md`。
 
@@ -165,6 +172,10 @@ git push -u origin main
 - **分类页没有文章**：文章必须放在该分类目录（含子目录）里，目录路径与页面路径前缀一致。
 - **构建时出现 `is missing it's sidebar config` 警告**：自动生成的分类/标签/时间线页面没有侧栏配置时的提示，不影响构建与访问，可忽略。
 - **最后更新时间不显示**：依赖 git 提交记录，确认仓库已提交过该文件。
+- **线上显示的是 README 而不是博客**（Actions 全绿但页面不对）：Pages 的发布来源
+  仍是「Deploy from a branch」，Jekyll 把仓库根目录当站点发布了。
+  改成「GitHub Actions」并重新触发一次工作流即可；排查命令见站内
+  《部署到 GitHub Pages》的常见问题一节。
 
 ## 参考文档
 
