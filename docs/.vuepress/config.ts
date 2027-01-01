@@ -1,6 +1,7 @@
 import { viteBundler } from '@vuepress/bundler-vite'
 import { hopeTheme } from 'vuepress-theme-hope'
 import { defineUserConfig } from 'vuepress'
+import { fileURLToPath } from 'node:url'
 
 /**
  * ============================================================
@@ -14,6 +15,28 @@ import { defineUserConfig } from 'vuepress'
  * 默认主题版备份在 ../vuepress-blog-backup-default-theme/
  * ============================================================
  *
+ * 【站点信息】—— 上线前把这几处换成你自己的
+ */
+const SITE = {
+  /** 站点标题（浏览器标签、导航栏） */
+  title: 'Martin Blog',
+  /** 站点描述（SEO meta description） */
+  description: '记录学习与实践的技术博客',
+  /** 你的名字（文章页头、博客侧栏会显示） */
+  author: 'Your Name',
+  /** 你的 GitHub 主页 */
+  authorUrl: 'https://github.com/your-name',
+  /** 你的邮箱 */
+  email: 'your-email@example.com',
+  /** 站点公网地址（SEO / sitemap / feed 需要） */
+  hostname: 'https://your-name.github.io',
+  /** 仓库地址（用于「在 GitHub 上编辑此页」链接） */
+  repo: 'your-name/your-name.github.io',
+  /** 品牌色（同时写入 styles/config.scss 的 $theme-color 与 head 的 theme-color） */
+  themeColor: '#3eaf7c',
+}
+
+/**
  * 【部署到 GitHub Pages 时必改的几处】
  * - hostname：改成你的站点地址，如 https://<用户名>.github.io
  * - repo / docsDir：改成你的仓库与文档目录（本项目为 docs）
@@ -25,9 +48,9 @@ const base = process.env.VUEPRESS_BASE ?? '/'
 
 export default defineUserConfig({
   // 站点标题（显示在浏览器标签与导航栏）
-  title: '我的技术博客',
+  title: SITE.title,
   // 站点描述（用于 SEO meta description）
-  description: '记录学习与实践的技术博客：前端、后端与工具链',
+  description: SITE.description,
   // 页面语言
   lang: 'zh-CN',
 
@@ -37,12 +60,18 @@ export default defineUserConfig({
   head: [
     // favicon：文件位于 docs/.vuepress/public/images/favicon.svg
     ['link', { rel: 'icon', href: `${base}images/favicon.svg` }],
-    ['meta', { name: 'theme-color', content: '#3eaf7c' }],
+    ['meta', { name: 'theme-color', content: SITE.themeColor }],
   ],
 
   // 使用 Vite 打包器（VuePress 2 官方推荐，启动与热更新更快）
   bundler: viteBundler({
     viteOptions: {
+      // 别名：让 markdown 里能统一用 `@components/xxx.vue` 引用自定义组件
+      resolve: {
+        alias: {
+          '@components': fileURLToPath(new URL('./components', import.meta.url)),
+        },
+      },
       server: {
         host: '0.0.0.0',
         // 允许在线预览等非 localhost 域名访问开发服务器；本地使用无影响
@@ -57,70 +86,88 @@ export default defineUserConfig({
   }),
 
   theme: hopeTheme({
-    // ★ 站点部署域名：TODO 改成你的 GitHub Pages 地址（SEO / sitemap / feed 需要）
-    hostname: 'https://your-name.github.io',
+    // ★ 站点部署域名：SEO / sitemap / feed 需要
+    hostname: SITE.hostname,
 
-    // 博主信息：TODO 改成你的名字与主页；文章页头与博客首页会显示
+    // 博主信息：文章页头与博客首页会显示
     author: {
-      name: 'Your Name',
-      url: 'https://github.com/your-name',
+      name: SITE.author,
+      url: SITE.authorUrl,
     },
 
     // 左上角 Logo：文件位于 docs/.vuepress/public/images/logo.svg
     logo: '/images/logo.svg',
 
     // 仓库与「在 GitHub 上编辑此页」链接（Hope 内置 GitHub 编辑链接生成规则）
-    // TODO: 改成你自己的仓库，例如 'your-name/your-name.github.io'
-    repo: 'your-name/your-name.github.io',
+    repo: SITE.repo,
     docsDir: 'docs',
     docsBranch: 'main',
     editLink: true,
 
     // 页脚：站点 footer 文本 + 是否在普通页面显示页脚
-    footer: 'Copyright © 2026 我的技术博客 · Built with VuePress & vuepress-theme-hope',
+    footer: 'Copyright © 2026 Martin Blog · Built with VuePress & vuepress-theme-hope',
     copyright: false,
     displayFooter: true,
 
-    // 顶部导航栏：新增栏目时在这里加一项即可；带 children 的项会渲染为下拉菜单
+    /**
+     * 顶部导航栏：**一个导航项 = 一个顶级分类**
+     *
+     * 分类与目录一一对应（docs/frontend/ → /frontend/），
+     * 分类页内部再分小分类（子目录），因此导航栏不需要下拉菜单：
+     *   前端  →  /frontend/   （页内列出 CSS / JavaScript 等小分类）
+     *   工具链 → /toolchain/  （页内列出 VuePress / 部署 等小分类）
+     *
+     * 新增分类 = 新建一个目录 + 在这里加一项。
+     */
     navbar: [
       { text: '首页', link: '/' },
-      {
-        text: '指南',
-        children: [
-          { text: '指南首页', link: '/guide/' },
-          { text: '快速开始：如何写文章', link: '/guide/getting-started.md' },
-          { text: 'Markdown 语法展示', link: '/guide/markdown-showcase.md' },
-          { text: '部署到 GitHub Pages', link: '/guide/deploy-github-pages.md' },
-        ],
-      },
-      // 博客列表相关页面由 plugins.blog 自动生成：分类 /category/、标签 /tag/、时间线 /timeline/
-      { text: '分类', link: '/category/' },
+      { text: '前端', link: '/frontend/' },
+      { text: '后端', link: '/backend/' },
+      { text: '工具链', link: '/toolchain/' },
+      { text: '随笔', link: '/essays/' },
       { text: '时间线', link: '/timeline/' },
       { text: '关于我', link: '/about.md' },
     ],
 
-    // 侧边栏：按目录分组，新增文章后把文件名加进 children 即可出现在侧边栏
+    /**
+     * 侧边栏：**按目录结构自动生成**（structure），零维护
+     *
+     * - 每个分类目录下的 README.md 就是该分类/小分类的索引页，
+     *   它的 frontmatter title 会作为侧边栏分组标题，README 本身作为分组链接
+     * - 其余 .md 自动成为分组下的文章条目，按时间倒序排列
+     * - 其它页面（首页 / 关于我 / 时间线 / 分类标签页）用 '/' 兜底关闭侧边栏
+     */
     sidebar: {
-      '/guide/': [
-        {
-          text: '入门指南',
-          collapsible: false,
-          children: [
-            '/guide/README.md',
-            '/guide/getting-started.md',
-            '/guide/markdown-showcase.md',
-            '/guide/deploy-github-pages.md',
-          ],
-        },
-      ],
+      '/frontend/': 'structure',
+      '/backend/': 'structure',
+      '/toolchain/': 'structure',
+      '/essays/': 'structure',
+      '/': false,
+    },
+
+    // 博客区域展示的选项
+    blog: {
+      // 博主昵称与一句话介绍（显示在博客列表页右侧）
+      name: SITE.author,
+      description: '记录学习与实践，分享踩坑与收获',
+      medias: {
+        GitHub: SITE.authorUrl,
+        Email: `mailto:${SITE.email}`,
+      },
+      // 每页文章数
+      articlePerPage: 10,
+      // 文章列表中展示的信息（去掉需要评论插件的 PageView 与固定的 Author）
+      articleInfo: ['Date', 'Category', 'Tag', 'ReadingTime'],
     },
 
     // 主题插件：
     // - blog：开启后生成分类、标签、时间线与文章列表，文章信息取自 frontmatter 的 date / category / tags
     // - slimsearch：本地全文搜索（依赖已装 @vuepress/plugin-slimsearch）
+    // - catalog：目录页插件（默认开启，会为每个目录额外生成页面），这里显式关闭
     plugins: {
       blog: true,
       slimsearch: true,
+      catalog: false,
     },
 
     // 多语言说明：站点级 lang/title/description 已在文件顶部配置，单语言博客无需再写 locales；

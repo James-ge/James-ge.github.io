@@ -2,7 +2,7 @@
 title: Markdown 语法展示
 date: 2026-12-29
 category:
-  - 博客写作
+  - 工具链
 tags:
   - markdown
 ---
@@ -87,7 +87,7 @@ app.mount('#app') // [!code highlight]
 站内链接直接写文件路径即可，VuePress 会自动处理并在构建时校验：
 
 ```md
-[查看部署教程](/guide/deploy-github-pages.md)
+[查看部署教程](/toolchain/deploy/deploy-github-pages.md)
 ```
 
 ## 引用与强调

@@ -3,6 +3,129 @@
 // 尽量少改主题源码，优先用这种方式微调，方便后续升级主题。
 // ============================================================
 
+// ------------------------------------------------------------
+// 分类页：小分类卡片 + 文章列表（组件 docs/.vuepress/components/SectionIndex.vue）
+// ------------------------------------------------------------
+
+// 小分类卡片
+.section-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 12px;
+  margin: 16px 0 32px;
+}
+
+.section-card {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 14px 16px;
+  border: 1px solid var(--vp-c-divider);
+  border-radius: 10px;
+  color: inherit;
+  text-decoration: none !important;
+  transition: border-color 0.3s, background-color 0.3s, transform 0.3s;
+
+  &:hover {
+    border-color: var(--vp-c-accent);
+    background-color: var(--vp-c-bg-alt);
+    transform: translateY(-2px);
+  }
+}
+
+.section-card-title {
+  font-size: 1rem;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.section-card-latest {
+  font-size: 0.8125rem;
+  color: var(--vp-c-text-2);
+  line-height: 1.5;
+}
+
+.section-card-count {
+  margin-top: 2px;
+  font-size: 0.75rem;
+  color: var(--vp-c-text-3);
+  font-variant-numeric: tabular-nums;
+}
+
+// 文章列表（编辑部式排版：日期在前，标题为主，摘要为辅）
+.section-articles {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.section-article {
+  padding: 14px 0;
+  border-bottom: 1px solid var(--vp-c-divider);
+
+  &:last-child {
+    border-bottom: none;
+  }
+}
+
+.section-article-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 4px;
+}
+
+.section-article-date {
+  font-size: 0.75rem;
+  color: var(--vp-c-text-3);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.02em;
+}
+
+.section-article-tag {
+  font-size: 0.6875rem;
+  padding: 1px 8px;
+  border-radius: 999px;
+  color: var(--vp-c-text-2);
+  background-color: var(--vp-c-control);
+}
+
+.section-article-title {
+  font-size: 1.0625rem;
+  font-weight: 600;
+  line-height: 1.5;
+  color: var(--vp-c-text);
+  text-decoration: none !important;
+  transition: color 0.2s;
+
+  &:hover {
+    color: var(--vp-c-accent);
+  }
+}
+
+.section-article-excerpt {
+  margin: 6px 0 0;
+  font-size: 0.875rem;
+  line-height: 1.6;
+  color: var(--vp-c-text-2);
+
+  > p {
+    margin: 0;
+  }
+}
+
+.section-empty {
+  padding: 24px 0;
+  color: var(--vp-c-text-3);
+  font-size: 0.875rem;
+  text-align: center;
+}
+
+// ------------------------------------------------------------
+// 通用微调
+// ------------------------------------------------------------
+
 // 文章图片加圆角（博客贴图常用）
 [vp-content] img,
 .vp-doc img,
@@ -13,4 +136,9 @@
 // 行内代码更易读
 code {
   word-break: break-word;
+}
+
+// 分类页的 h1 与正文之间留白更透气
+.vp-doc h1 {
+  margin-bottom: 8px;
 }

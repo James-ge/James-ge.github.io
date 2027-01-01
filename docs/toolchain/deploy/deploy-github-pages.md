@@ -2,7 +2,7 @@
 title: 部署到 GitHub Pages（免费公网访问）
 date: 2026-12-29
 category:
-  - 部署运维
+  - 工具链
 tags:
   - github-pages
   - 部署

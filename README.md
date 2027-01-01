@@ -47,18 +47,31 @@ vuepress-blog/
 └── docs/                          # ★ 站点内容根目录，写文章都在这里
     ├── README.md                  # 博客首页（layout: Blog，改这里换首页文案）
     ├── about.md                   # 关于我
-    ├── guide/                     # 示例栏目
-    │   ├── README.md              # 栏目首页
-    │   ├── getting-started.md     # 如何写文章
-    │   ├── markdown-showcase.md   # Markdown 语法展示
-    │   └── deploy-github-pages.md # 部署教程
+    ├── frontend/                  # 顶级分类「前端」→ 导航栏第 2 项
+    │   ├── README.md              # 分类首页（同时是侧边栏分组标题与链接）
+    │   └── css/                   # 小分类「CSS 与布局」
+    │       ├── README.md          # 小分类首页
+    │       └── *.md               # 文章
+    ├── backend/                   # 顶级分类「后端」
+    │   └── api/
+    ├── toolchain/                 # 顶级分类「工具链」
+    │   ├── vuepress/              # 小分类「VuePress 与博客」
+    │   └── deploy/                # 小分类「部署与 CI」
+    └── essays/                    # 顶级分类「随笔」
+        └── writing/
     └── .vuepress/                 # ★ 站点配置（改博客只需动这里）
         ├── config.ts              # 标题、导航栏、侧边栏、搜索、base 等全部配置
+        ├── components/            # 自定义组件（分类页的卡片与文章列表）
+        │   └── SectionIndex.vue
         ├── styles/
-        │   ├── palette.scss       # Hope 调色板变量（主题色等）
+        │   ├── config.scss        # 品牌色 $theme-color
+        │   ├── palette.scss       # Hope 调色板变量（可选覆盖）
         │   └── index.scss         # 自定义 CSS
         └── public/images/         # 静态资源：logo.svg / favicon.svg / hero.svg
 ```
+
+> 目录树 = 分类树：`docs/<分类>/` 对应导航栏的一项，`docs/<分类>/<小分类>/` 是页内的小分类，
+> `README.md` 是该分类/小分类的索引页（frontmatter 里的 `title` 即侧边栏分组标题）。
 
 ## 接手后先改这 4 处（5 分钟）
 
@@ -71,12 +84,26 @@ vuepress-blog/
 
 ## 写一篇文章的标准流程
 
-1. 在 `docs` 下新建 `.md` 文件（建议归到某个栏目文件夹，如 `docs/guide/`）；
+1. 在对应分类目录下新建 `.md` 文件（如 `docs/frontend/css/my-post.md`）；
 2. 文件头写 frontmatter（`title` / `date` / `category` / `tags` 一项别漏，Hope 博客列表靠它们生成），正文以 `# 标题` 开头，用 `##` 分节；
-3. 把文件路径加进 `config.ts` 的 `sidebar` 对应栏目的 `children`；
-4. `npm run docs:dev` 本地确认，`git add . && git commit && git push` 发布。
+3. `npm run docs:dev` 本地确认，`git add . && git commit && git push` 发布。
 
-详见站内示例页《快速开始：如何写一篇技术博客》。
+**不用改任何配置**：分类页的文章列表、小分类卡片、左侧边栏的树都会自动更新。
+
+## 分类导航体系（导航一项 = 一个分类）
+
+| 层级 | 载体 | 说明 |
+| --- | --- | --- |
+| 顶级分类 | `docs/<分类>/` + 导航栏一项 | 导航栏直接链接到 `/<分类>/`，不做下拉菜单 |
+| 小分类 | `docs/<分类>/<小分类>/` | 分类页里的卡片 + 侧边栏分组 |
+| 索引页 | 目录下的 `README.md` | frontmatter `title` 即侧边栏分组标题；`article: false` 让它不进文章列表 |
+| 文章列表 | 目录里的 `*.md` | 按 frontmatter `date` 倒序 |
+
+侧边栏用 `sidebar: { '/<分类>/': 'structure' }` 按目录结构自动生成，
+新增文章时不需要维护侧边栏配置。
+
+详见站内《[用目录树做博客的分类导航](/toolchain/vuepress/category-navigation.md)》与
+《[快速开始：如何写一篇技术博客](/toolchain/vuepress/getting-started.md)》。
 
 ## 部署到 GitHub Pages（免费公网访问）
 
@@ -110,7 +137,7 @@ git push -u origin main
 之后每次 `git push` 都会自动重新发布。
 
 完整说明（含自定义域名、常见问题排错）见站内
-《部署到 GitHub Pages》一页，或 `docs/guide/deploy-github-pages.md`。
+《部署到 GitHub Pages》一页，或 `docs/toolchain/deploy/deploy-github-pages.md`。
 
 ## 后续进阶（本脚手架已预留好抓手）
 
@@ -124,15 +151,18 @@ git push -u origin main
   图多时可改用图床/OSS 避免仓库膨胀。
 - **自定义域名**：域名加 CNAME 指向 `<用户名>.github.io`，再在仓库
   Settings → Pages 填入并开启 HTTPS，`base` 保持 `'/'`。
-- **样式**：改 `docs/.vuepress/styles/palette.scss`（字体、宽度）与
-  `index.scss`（自定义规则），不要去改 `node_modules` 里的主题源码。
+- **样式**：改 `docs/.vuepress/styles/config.scss`（品牌色 `$theme-color`）、
+  `palette.scss`（调色板变量）与 `index.scss`（自定义规则），
+  不要去改 `node_modules` 里的主题源码。
 
 ## 常见问题
 
 - **页面打开但样式/图片全 404**：多半是项目站点没改对 `base`（见上表）。
-- **构建报错**：先本地 `npm run docs:build` 看终端报错，常见是 sidebar 引用了
-  不存在的文件或 Markdown 容器语法写错。
-- **文章没出现在首页列表/分类页**：检查 frontmatter 是否写了 `date`（列表按日期收录）和 `category` / `tags`；栏目首页这类无 `date` 的页面不会被当作文章。
+- **构建报错**：先本地 `npm run docs:build` 看终端报错，常见是 Markdown 容器语法写错、
+  站内链接指向了不存在的文件，或两个页面的路径撞车（例如 `README.md` 与自动生成的目录页）。
+- **文章没出现在首页列表/分类页**：检查 frontmatter 是否写了 `date`（列表按日期收录）和 `category` / `tags`；
+  分类索引页需要写 `article: false` 才不会混进文章列表。
+- **分类页没有文章**：文章必须放在该分类目录（含子目录）里，目录路径与页面路径前缀一致。
 - **构建时出现 `is missing it's sidebar config` 警告**：自动生成的分类/标签/时间线页面没有侧栏配置时的提示，不影响构建与访问，可忽略。
 - **最后更新时间不显示**：依赖 git 提交记录，确认仓库已提交过该文件。
 

@@ -1,5 +1,6 @@
 ---
 title: 关于我
+article: false
 ---
 
 # 关于我
@@ -14,6 +15,9 @@ title: 关于我
 - 🐛 踩坑复盘
 - 🛠️ 工具与工作流分享
 
+内容分成四个分类：**前端**、**后端**、**工具链**、**随笔**，
+每个分类下再分小分类，顶部导航可以直接进入。
+
 ## 联系方式
 
 - GitHub：[your-name](https://github.com/your-name)（TODO：改成你的主页）
@@ -21,4 +25,5 @@ title: 关于我
 
 ::: tip
 本页直接编辑 `docs/about.md` 即可，用 frontmatter 的 `title` 作为页面标题。
+`article: false` 让它不作为文章出现在文章列表与时间线里。
 :::
