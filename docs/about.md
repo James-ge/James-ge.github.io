@@ -20,7 +20,7 @@ article: false
 
 ## 联系方式
 
-- GitHub：[your-name](https://github.com/your-name)（TODO：改成你的主页）
+- GitHub：[James-ge](https://github.com/James-ge)
 - 邮箱：your-email@example.com（TODO：改成你的邮箱）
 
 ::: tip

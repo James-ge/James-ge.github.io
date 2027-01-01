@@ -23,15 +23,15 @@ const SITE = {
   /** 站点描述（SEO meta description） */
   description: '记录学习与实践的技术博客',
   /** 你的名字（文章页头、博客侧栏会显示） */
-  author: 'Your Name',
+  author: 'Martin Keh',
   /** 你的 GitHub 主页 */
-  authorUrl: 'https://github.com/your-name',
+  authorUrl: 'https://github.com/James-ge',
   /** 你的邮箱 */
   email: 'your-email@example.com',
   /** 站点公网地址（SEO / sitemap / feed 需要） */
-  hostname: 'https://your-name.github.io',
+  hostname: 'https://james-ge.github.io',
   /** 仓库地址（用于「在 GitHub 上编辑此页」链接） */
-  repo: 'your-name/your-name.github.io',
+  repo: 'James-ge/James-ge.github.io',
   /** 品牌色（同时写入 styles/config.scss 的 $theme-color 与 head 的 theme-color） */
   themeColor: '#3eaf7c',
 }
